@@ -99,6 +99,21 @@ private slots:
     }
   }
 
+  void PlaceEightPlayersAllAroundTheCenter()
+  {
+    GameSettings s;
+    s.width = 300;
+    s.height = 100;
+    std::vector<Player> players(8);
+    PlacePlayers(s, players);
+    //Going clockwise, starting right of the center
+    const std::vector<int> directions = { 1, 2, 2, 3, 3, 0, 0, 1 };
+    for (int i = 0; i != 8; ++i)
+    {
+      QCOMPARE(players[i].direction, directions[i]);
+    }
+  }
+
   void ClassicPlayerMovesAndDraws()
   {
     Game g(CreateSettings(GameType::classic, true, false), { CreateClassic(5, 5, 1, red) });
