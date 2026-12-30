@@ -9,19 +9,27 @@ extra_javascript = [
   "javascripts/goatcounter.js",
 ]
 
+# The theme of the website matches the theme of the game
+extra_css = [
+  "stylesheets/tron_collection.css",
+]
+
 nav = [
   { "Start" = "README.md"},
-  "screenshots.md",
+  "play.md",
+  { "Screenshots" = "screenshots.md" },
+  { "Requirements" = "requirements.md" },
+  "build.md",
   { "History" = "history.md" },
 ]
 
 [project.theme]
 # https://zensical.org/docs/setup/basics/?h=theme#theme-variant
 variant = "classic"
-palette.primary = "orange"
+palette.primary = "custom"
 
-favicon = "beer.png"
-logo = "beer.png"
+favicon = "tron_collection.svg"
+logo = "tron_collection.svg"
 
 # https://zensical.org/docs/setup/language/
 language = "en"

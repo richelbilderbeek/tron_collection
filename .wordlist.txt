@@ -80,3 +80,13 @@ wordlist
 yml
 Ångström
 QBASIC
+GPL
+GoatCounter
+README
+Debian
+Ubuntu
+richelbilderbeek
+Bilderbeek's
+Tron
+XP
+unzip

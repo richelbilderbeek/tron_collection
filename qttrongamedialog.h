@@ -21,8 +21,7 @@
 
 #include <vector>
 
-#include <QDialog>
-
+#include "qttrondialog.h"
 #include "trongame.h"
 
 class QTimer;
@@ -32,7 +31,7 @@ namespace tron {
 /// The window in which a game of Classic Tron or Super Tron is played.
 /// The world is stretched over the whole window.
 /// When closed, the losses and wins per player are shown.
-class QtTronGameDialog : public QDialog
+class QtTronGameDialog : public QtTronDialog
 {
   Q_OBJECT
 
@@ -54,7 +53,6 @@ protected:
 private:
   Game m_game;
   QTimer * const m_timer;
-  bool m_is_closing;
 
   void OnTimer();
 };

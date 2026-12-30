@@ -23,6 +23,7 @@
 
 #include <QImage>
 #include <QRgb>
+#include <QString>
 
 namespace tron {
 
@@ -88,6 +89,9 @@ private:
   /// Handle the player bumping into the pixel at (x,y)
   void RespondToCollision(Player& player, const int x, const int y);
 };
+
+/// The version of the game
+QString GetVersion();
 
 /// Put the players in a circle around the center of the world,
 /// heading outwards

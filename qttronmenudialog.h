@@ -19,10 +19,10 @@
 #ifndef QTTRONMENUDIALOG_H
 #define QTTRONMENUDIALOG_H
 
+#include <functional>
 #include <vector>
 
-#include <QDialog>
-
+#include "qttrondialog.h"
 #include "trongame.h"
 
 class QLabel;
@@ -34,7 +34,7 @@ namespace tron {
 /// The menu of Classic Tron or Super Tron:
 /// set up the number of players, speed, world size and rules,
 /// calibrate the players' keys and colors, then start the game.
-class QtTronMenuDialog : public QDialog
+class QtTronMenuDialog : public QtTronDialog
 {
   Q_OBJECT
 
@@ -73,6 +73,16 @@ private:
   QLabel * m_label_world_chosen;
   QLabel * m_label_own_color_chosen;
   QPushButton * m_button_start;
+
+  /// Ask a player for a color, then continue with the next player
+  void AskColor(const int i);
+
+  /// Ask a player for a key, then do something with that key
+  void AskKey(const QString& what, const std::function<void(int)>& on_key);
+
+  /// Ask a player for the keys and color.
+  /// After the last player, the game can be started
+  void AskPlayer(const int i);
 
   void OnAbout();
   void OnCalibrate();

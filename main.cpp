@@ -18,6 +18,7 @@
 // From http://www.richelbilderbeek.nl
 #include <QApplication>
 #include <QIcon>
+#include <QScreen>
 
 #include "qttroncollectionmenudialog.h"
 
@@ -27,6 +28,12 @@ int main(int argc, char *argv[])
   a.setApplicationName("The Tron Collection");
   a.setWindowIcon(QIcon(":/pics/R.png"));
   tron::QtTronCollectionMenuDialog w;
+#ifdef Q_OS_WASM
+  //Put the menu in the middle of the web page
+  w.adjustSize();
+  const QRect screen = w.screen()->availableGeometry();
+  w.move(screen.center() - w.rect().center());
+#endif
   w.show();
   return a.exec();
 }

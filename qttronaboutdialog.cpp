@@ -1,5 +1,7 @@
 #include "qttronaboutdialog.h"
 
+#include <memory>
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPlainTextEdit>
@@ -9,7 +11,7 @@ namespace {
 
 QLabel * CreateLabel(const QString& text, const int point_size, QWidget * parent)
 {
-  QLabel * const label = new QLabel(text, parent);
+  QLabel * const label = std::make_unique<QLabel>(text, parent).release();
   label->setAlignment(Qt::AlignCenter);
   QFont f = label->font();
   f.setPointSize(point_size);
@@ -20,7 +22,7 @@ QLabel * CreateLabel(const QString& text, const int point_size, QWidget * parent
 } //~namespace
 
 tron::QtTronAboutDialog::QtTronAboutDialog(const GameType type, QWidget * parent)
-  : QDialog(parent)
+  : QtTronDialog(parent)
 {
   const bool is_classic = type == GameType::classic;
   const QString name = is_classic ? "Classic Tron" : "Super Tron";
@@ -28,13 +30,13 @@ tron::QtTronAboutDialog::QtTronAboutDialog(const GameType type, QWidget * parent
   setWindowTitle("About");
 
   //Picture of the author
-  QLabel * const picture = new QLabel(this);
+  QLabel * const picture = std::make_unique<QLabel>(this).release();
   const QPixmap pixmap(is_classic ? ":/pics/author_classic.png" : ":/pics/author_super.png");
   picture->setPixmap(pixmap.scaledToHeight(360, Qt::SmoothTransformation));
   picture->setAlignment(Qt::AlignCenter);
 
   //Text
-  QVBoxLayout * const text = new QVBoxLayout;
+  QVBoxLayout * const text = std::make_unique<QVBoxLayout>().release();
   text->addWidget(CreateLabel(name, 32, this));
   text->addSpacing(24);
   text->addWidget(CreateLabel(QString::fromUtf8("(C) 2008 ") + author, 18, this));
@@ -45,18 +47,15 @@ tron::QtTronAboutDialog::QtTronAboutDialog(const GameType type, QWidget * parent
   text->addWidget(CreateLabel(is_classic ? "January of 2008" : "of 2008", 20, this));
   text->addSpacing(24);
   text->addWidget(CreateLabel("Licenced under GPL 3.0", 14, this));
-  QLabel * const url = CreateLabel(
-    "<a href=\"http://www.richelbilderbeek.nl\">http://www.richelbilderbeek.nl</a>", 14, this);
-  url->setOpenExternalLinks(true);
-  text->addWidget(url);
+  text->addWidget(CreateLabel("Version " + GetVersion(), 14, this));
   text->addStretch();
 
-  QHBoxLayout * const top = new QHBoxLayout;
+  QHBoxLayout * const top = std::make_unique<QHBoxLayout>().release();
   top->addWidget(picture);
   top->addLayout(text, 1);
 
   //Licence
-  QPlainTextEdit * const licence = new QPlainTextEdit(this);
+  QPlainTextEdit * const licence = std::make_unique<QPlainTextEdit>(this).release();
   licence->setReadOnly(true);
   licence->setPlainText(
     "  " + name + ", a simple game\n"
@@ -76,7 +75,7 @@ tron::QtTronAboutDialog::QtTronAboutDialog(const GameType type, QWidget * parent
     "  along with this program.  If not, see <http://www.gnu.org/licenses/>.\n");
   licence->setFixedHeight(110);
 
-  QVBoxLayout * const layout = new QVBoxLayout(this);
+  QVBoxLayout * const layout = std::make_unique<QVBoxLayout>(this).release();
   layout->addLayout(top, 1);
   layout->addWidget(licence);
   resize(690, 540);

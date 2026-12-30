@@ -19,6 +19,7 @@
 #include "qttronmenudialog.h"
 
 #include <cassert>
+#include <memory>
 #include <functional>
 
 #include <QGuiApplication>
@@ -50,7 +51,7 @@ void SetFontSize(QWidget * const w, const int point_size, const bool bold = fals
 
 QLabel * CreateHeader(const QString& text, QWidget * parent)
 {
-  QLabel * const label = new QLabel(text, parent);
+  QLabel * const label = std::make_unique<QLabel>(text, parent).release();
   label->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
   label->setAlignment(Qt::AlignCenter);
   SetFontSize(label, 14);
@@ -77,13 +78,13 @@ QSlider * AddSliderRow(
   const std::function<QString(const QSlider*)>& describe,
   QWidget * parent)
 {
-  QLabel * const label_name = new QLabel(name, parent);
+  QLabel * const label_name = std::make_unique<QLabel>(name, parent).release();
   label_name->setFixedWidth(80);
   SetFontSize(label_name, 14);
-  QSlider * const slider = new QSlider(Qt::Horizontal, parent);
+  QSlider * const slider = std::make_unique<QSlider>(Qt::Horizontal, parent).release();
   slider->setRange(min, max);
   slider->setValue(value);
-  QLabel * const label_value = new QLabel(parent);
+  QLabel * const label_value = std::make_unique<QLabel>(parent).release();
   label_value->setFixedWidth(100);
   label_value->setAlignment(Qt::AlignCenter);
   SetFontSize(label_value, 14);
@@ -91,7 +92,7 @@ QSlider * AddSliderRow(
   QObject::connect(slider, &QSlider::valueChanged, parent, update);
   update();
 
-  QHBoxLayout * const row = new QHBoxLayout;
+  QHBoxLayout * const row = std::make_unique<QHBoxLayout>().release();
   row->addWidget(label_name);
   row->addWidget(slider, 1);
   row->addWidget(label_value);
@@ -120,7 +121,7 @@ QString tron::GetSizeText(const double fraction)
 }
 
 tron::QtTronMenuDialog::QtTronMenuDialog(const GameType type, QWidget * parent)
-  : QDialog(parent),
+  : QtTronDialog(parent),
     m_type{type},
     m_players{},
     m_n_players{2},
@@ -140,21 +141,21 @@ tron::QtTronMenuDialog::QtTronMenuDialog(const GameType type, QWidget * parent)
     ? QString::fromUtf8("Classic Tron (C) 2008 Richèl Bilderbeek")
     : QString::fromUtf8("Super Tron (C) 2008 Richèl Bilderbeek"));
 
-  QVBoxLayout * const layout = new QVBoxLayout(this);
+  QVBoxLayout * const layout = std::make_unique<QVBoxLayout>(this).release();
 
   //Number of players
   {
     layout->addWidget(CreateHeader("Number of players (+/-)", this));
-    QtClickableLabel * const minus = new QtClickableLabel(this);
+    QtClickableLabel * const minus = std::make_unique<QtClickableLabel>(this).release();
     minus->setPixmap(QPixmap::fromImage(DrawGlobeMinus(image_size, QColor(255, 196, 196))));
-    QtClickableLabel * const plus = new QtClickableLabel(this);
+    QtClickableLabel * const plus = std::make_unique<QtClickableLabel>(this).release();
     plus->setPixmap(QPixmap::fromImage(DrawGlobePlus(image_size, QColor(196, 196, 255))));
-    m_label_n_players = new QLabel(this);
+    m_label_n_players = std::make_unique<QLabel>(this).release();
     m_label_n_players->setAlignment(Qt::AlignCenter);
     SetFontSize(m_label_n_players, 48, true);
     connect(minus, &QtClickableLabel::clicked, this, [this]() { SetNumberOfPlayers(m_n_players - 1); });
     connect(plus , &QtClickableLabel::clicked, this, [this]() { SetNumberOfPlayers(m_n_players + 1); });
-    QHBoxLayout * const row = new QHBoxLayout;
+    QHBoxLayout * const row = std::make_unique<QHBoxLayout>().release();
     row->addWidget(minus);
     row->addWidget(m_label_n_players, 1);
     row->addWidget(plus);
@@ -182,15 +183,15 @@ tron::QtTronMenuDialog::QtTronMenuDialog(const GameType type, QWidget * parent)
     const QString& pic_b, const std::function<void()>& on_b)
   {
     layout->addWidget(CreateHeader(header, this));
-    QtClickableLabel * const a = new QtClickableLabel(this);
+    QtClickableLabel * const a = std::make_unique<QtClickableLabel>(this).release();
     a->setPixmap(GetPixmap(pic_a));
     connect(a, &QtClickableLabel::clicked, this, on_a);
-    QtClickableLabel * const b = new QtClickableLabel(this);
+    QtClickableLabel * const b = std::make_unique<QtClickableLabel>(this).release();
     b->setPixmap(GetPixmap(pic_b));
     connect(b, &QtClickableLabel::clicked, this, on_b);
-    chosen = new QLabel(this);
+    chosen = std::make_unique<QLabel>(this).release();
     chosen->setAlignment(Qt::AlignCenter);
-    QHBoxLayout * const row = new QHBoxLayout;
+    QHBoxLayout * const row = std::make_unique<QHBoxLayout>().release();
     row->addWidget(a);
     row->addWidget(chosen, 1);
     row->addWidget(b);
@@ -207,20 +208,20 @@ tron::QtTronMenuDialog::QtTronMenuDialog(const GameType type, QWidget * parent)
 
   //Buttons
   {
-    QPushButton * const button_calibrate = new QPushButton("&Calibrate", this);
+    QPushButton * const button_calibrate = std::make_unique<QPushButton>("&Calibrate", this).release();
     SetFontSize(button_calibrate, 14);
     connect(button_calibrate, &QPushButton::clicked, this, &QtTronMenuDialog::OnCalibrate);
     layout->addWidget(button_calibrate);
 
-    m_button_start = new QPushButton("S&tart", this);
+    m_button_start = std::make_unique<QPushButton>("S&tart", this).release();
     SetFontSize(m_button_start, 14);
     m_button_start->setEnabled(false);
     m_button_start->setToolTip("Calibrate first");
     connect(m_button_start, &QPushButton::clicked, this, &QtTronMenuDialog::OnStart);
-    QPushButton * const button_about = new QPushButton("&About", this);
+    QPushButton * const button_about = std::make_unique<QPushButton>("&About", this).release();
     SetFontSize(button_about, 14);
     connect(button_about, &QPushButton::clicked, this, &QtTronMenuDialog::OnAbout);
-    QHBoxLayout * const row = new QHBoxLayout;
+    QHBoxLayout * const row = std::make_unique<QHBoxLayout>().release();
     row->addWidget(m_button_start);
     row->addWidget(button_about);
     layout->addLayout(row);
@@ -262,9 +263,7 @@ void tron::QtTronMenuDialog::SetCanWalkThroughOwnColor(const bool can)
 
 tron::GameSettings tron::QtTronMenuDialog::GetSettings() const
 {
-  const QSize screen = QGuiApplication::primaryScreen()
-    ? QGuiApplication::primaryScreen()->size()
-    : QSize(1024, 768);
+  const QSize screen = QGuiApplication::primaryScreen()->size();
   GameSettings s;
   s.type = m_type;
   s.width  = 100 + static_cast<int>(GetFraction(m_slider_width ) * static_cast<double>(screen.width()  - 200));
@@ -284,52 +283,68 @@ int tron::QtTronMenuDialog::GetInterval() const
 
 void tron::QtTronMenuDialog::keyPressEvent(QKeyEvent * e)
 {
-  switch (e->key())
-  {
-    case Qt::Key_Plus: SetNumberOfPlayers(m_n_players + 1); break;
-    case Qt::Key_Minus: SetNumberOfPlayers(m_n_players - 1); break;
-    case Qt::Key_S: SetDonutShapedWorld(!m_donut_shaped_world); break;
-    case Qt::Key_H: SetCanWalkThroughOwnColor(!m_can_walk_through_own_color); break;
-    default: QDialog::keyPressEvent(e);
-  }
+  const int key = e->key();
+  if (key == Qt::Key_Plus) SetNumberOfPlayers(m_n_players + 1);
+  else if (key == Qt::Key_Minus) SetNumberOfPlayers(m_n_players - 1);
+  else if (key == Qt::Key_S) SetDonutShapedWorld(!m_donut_shaped_world);
+  else if (key == Qt::Key_H) SetCanWalkThroughOwnColor(!m_can_walk_through_own_color);
+  else QDialog::keyPressEvent(e);
 }
 
 void tron::QtTronMenuDialog::OnAbout()
 {
-  QtTronAboutDialog d(m_type, this);
-  d.exec();
+  std::make_unique<QtTronAboutDialog>(m_type, this).release()->Open();
+}
+
+void tron::QtTronMenuDialog::AskColor(const int i)
+{
+  QtTronSelectColorDialog * const d = std::make_unique<QtTronSelectColorDialog>(this).release();
+  //Queued, so that this dialog is gone before the next one is shown
+  connect(d, &QDialog::accepted, this, [this, d, i]()
+  {
+    m_players[i].color = GetPlayerColor(d->GetColorIndex());
+    AskPlayer(i + 1);
+  }, Qt::QueuedConnection);
+  d->Open();
+}
+
+void tron::QtTronMenuDialog::AskKey(const QString& what, const std::function<void(int)>& on_key)
+{
+  QtTronPressKeyDialog * const d = std::make_unique<QtTronPressKeyDialog>(what, this).release();
+  connect(d, &QtTronPressKeyDialog::KeyPressed, this, on_key, Qt::QueuedConnection);
+  d->Open();
+}
+
+void tron::QtTronMenuDialog::AskPlayer(const int i)
+{
+  if (i == m_n_players)
+  {
+    m_button_start->setEnabled(true);
+    m_button_start->setToolTip(QString());
+    m_button_start->setFocus();
+    return;
+  }
+  const QString text{QString("Player #%1, please press key for 'Turn %2'.").arg(i + 1)};
+  AskKey(text.arg("left"), [this, i, text](const int key_left)
+  {
+    m_players[i].key_left = key_left;
+    AskKey(text.arg("right"), [this, i](const int key_right)
+    {
+      m_players[i].key_right = key_right;
+      AskColor(i);
+    });
+  });
 }
 
 void tron::QtTronMenuDialog::OnCalibrate()
 {
-  std::vector<Player> players(m_n_players);
-  for (int i = 0; i != m_n_players; ++i)
-  {
-    {
-      QtTronPressKeyDialog d(QString("Player #%1, please press key for 'Turn left'.").arg(i + 1), this);
-      d.exec();
-      players[i].key_left = d.GetKey();
-    }
-    {
-      QtTronPressKeyDialog d(QString("Player #%1, please press key for 'Turn right'.").arg(i + 1), this);
-      d.exec();
-      players[i].key_right = d.GetKey();
-    }
-    {
-      QtTronSelectColorDialog d(this);
-      d.exec();
-      players[i].color = GetPlayerColor(d.GetColorIndex());
-    }
-  }
-  m_players = players;
-  m_button_start->setEnabled(true);
-  m_button_start->setToolTip(QString());
-  m_button_start->setFocus();
+  m_players = std::vector<Player>(m_n_players);
+  m_button_start->setEnabled(false);
+  AskPlayer(0);
 }
 
 void tron::QtTronMenuDialog::OnStart()
 {
   assert(static_cast<int>(m_players.size()) == m_n_players);
-  QtTronGameDialog d(GetSettings(), m_players, GetInterval(), this);
-  d.exec();
+  std::make_unique<QtTronGameDialog>(GetSettings(), m_players, GetInterval(), this).release()->Open();
 }

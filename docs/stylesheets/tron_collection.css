@@ -1,0 +1,79 @@
+/* The theme of the website matches the theme of the game:
+   colorful trails on black and the pictures of its menus */
+
+:root {
+  --md-primary-fg-color: #000;
+  --md-primary-fg-color--light: #333;
+  --md-primary-fg-color--dark: #000;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-accent-fg-color: #6a00b5;
+}
+
+/* The trails have the colors of four players */
+.md-header {
+  border-bottom: 0.2rem solid;
+  border-image: linear-gradient(to right, #ff0000 25%, #69ff00 25% 50%, #00ffff 50% 75%, #6900ff 75%) 1;
+}
+
+.md-footer,
+.md-footer-meta {
+  background: #000;
+}
+
+.md-nav__item .md-nav__link--active,
+.md-nav__link:is(:focus, :hover),
+.md-content__inner.md-typeset a:not(.headerlink):not(.md-content__button) {
+  color: #6a00b5;
+}
+
+.md-content__inner.md-typeset a:not(.headerlink):not(.md-content__button):hover {
+  color: #c00000;
+}
+
+/* The title is between the pictures of the two games, without their title bars */
+.md-typeset h1 {
+  background:
+    url("../pics/classic_tron.png") left bottom / auto 5.6rem no-repeat,
+    url("../pics/super_tron.png") right bottom / auto 5.6rem no-repeat,
+    #000;
+  border: 0.2rem solid;
+  border-image: linear-gradient(to right, #ff0000, #69ff00, #00ffff, #6900ff) 1;
+  color: #fff;
+  font-weight: bold;
+  min-height: 5.2rem;
+  padding: 1.5rem 6rem 0;
+  text-align: center;
+}
+
+@media (max-width: 45em) {
+  .md-typeset h1 {
+    background: #000;
+    padding: 1.5rem 0.5rem 0;
+  }
+}
+
+.md-typeset h2 {
+  border-bottom: 0.15rem solid #6900ff;
+}
+
+/* The bullets are donut-shaped worlds */
+.md-typeset ul:not([class]) > li {
+  list-style: none;
+  position: relative;
+}
+
+.md-typeset ul:not([class]) > li::before {
+  background: url("../pics/world_donut.png") center / contain no-repeat;
+  content: "";
+  height: 0.75rem;
+  left: -1rem;
+  position: absolute;
+  top: 0.3rem;
+  width: 0.75rem;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #000;
+  color: #fff;
+}

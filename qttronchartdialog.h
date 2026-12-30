@@ -21,8 +21,7 @@
 
 #include <vector>
 
-#include <QDialog>
-
+#include "qttrondialog.h"
 #include "trongame.h"
 
 class QPushButton;
@@ -32,7 +31,7 @@ namespace tron {
 /// Bar chart of the losses and wins per player, shown after a game.
 /// It can only be closed after a second, so that players still
 /// pressing their keys do not close it by accident.
-class QtTronChartDialog : public QDialog
+class QtTronChartDialog : public QtTronDialog
 {
   Q_OBJECT
 
@@ -43,6 +42,8 @@ protected:
   void reject() override;
 
 private:
+  void AllowClose();
+
   bool m_can_close;
   QPushButton * const m_button_close;
 };

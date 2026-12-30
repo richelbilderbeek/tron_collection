@@ -18,6 +18,8 @@
 // From http://www.richelbilderbeek.nl
 #include "qttronselectcolordialog.h"
 
+#include <algorithm>
+
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -35,7 +37,7 @@ QString GetKeyName(const int index)
 } //~namespace
 
 tron::QtTronSelectColorDialog::QtTronSelectColorDialog(QWidget * parent)
-  : QDialog(parent, Qt::FramelessWindowHint | Qt::Dialog),
+  : QtTronDialog(parent, Qt::FramelessWindowHint | Qt::Dialog),
     m_color_index{-1}
 {
   setWindowTitle("Please select your player's color");
@@ -62,14 +64,9 @@ void tron::QtTronSelectColorDialog::keyPressEvent(QKeyEvent * e)
 
 void tron::QtTronSelectColorDialog::mousePressEvent(QMouseEvent * e)
 {
-  #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   const int x = static_cast<int>(e->position().x());
-  #else
-  const int x = e->pos().x();
-  #endif
   const int index = (x - 1) / sm_cell_size;
-  if (index < 0 || index >= GetNumberOfColors()) return;
-  m_color_index = index;
+  m_color_index = std::max(0, std::min(GetNumberOfColors() - 1, index));
   accept();
 }
 

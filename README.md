@@ -2,16 +2,21 @@
 
 <!-- markdownlint-disable MD013 --><!-- Badges cannot be split up over lines, hence will break 80 characters per line -->
 
+[![Build game](https://github.com/richelbilderbeek/tron_collection/actions/workflows/build_game.yaml/badge.svg?branch=main)](https://github.com/richelbilderbeek/tron_collection/actions/workflows/build_game.yaml)
 [![Check build](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_build.yaml/badge.svg?branch=main)](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_build.yaml)
 [![check_links](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_links.yaml/badge.svg?branch=main)](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_links.yaml)
 [![Check markdown](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_markdown.yaml/badge.svg?branch=main)](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_markdown.yaml)
 [![Check spelling](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_spelling.yaml/badge.svg?branch=main)](https://github.com/richelbilderbeek/tron_collection/actions/workflows/check_spelling.yaml)
-[![codecov](https://codecov.io/gh/richelbilderbeek/tron_collection/branch/main/graph/badge.svg)](https://codecov.io/gh/richelbilderbeek/tron_collection)
+[![codecov](https://codecov.io/gh/richelbilderbeek/tron_collection/branch/main/graph/badge.svg)](https://app.codecov.io/gh/richelbilderbeek/tron_collection/tree/main)
 [![Create Zensical website](https://github.com/richelbilderbeek/tron_collection/actions/workflows/create_zensical_website.yaml/badge.svg?branch=main)](https://github.com/richelbilderbeek/tron_collection/actions/workflows/create_zensical_website.yaml)
 
 <!-- markdownlint-enable MD013 -->
 
 - [Go to the nicely rendered website](https://richelbilderbeek.github.io/tron_collection/).
+
+![Classic Tron](docs/screenshots/ClassicTron_1_1.png)
+
+See [how to build the game](docs/build.md).
 
 ## Files used by continuous integration scripts
 

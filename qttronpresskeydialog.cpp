@@ -18,24 +18,25 @@
 // From http://www.richelbilderbeek.nl
 #include "qttronpresskeydialog.h"
 
+#include <memory>
+
 #include <QKeyEvent>
 #include <QLabel>
 #include <QVBoxLayout>
 
 tron::QtTronPressKeyDialog::QtTronPressKeyDialog(
   const QString& text, QWidget * parent)
-  : QDialog(parent, Qt::FramelessWindowHint | Qt::Dialog),
-    m_key{0}
+  : QtTronDialog(parent, Qt::FramelessWindowHint | Qt::Dialog)
 {
   setWindowTitle(text);
-  QLabel * const label = new QLabel(text, this);
+  QLabel * const label = std::make_unique<QLabel>(text, this).release();
   label->setAlignment(Qt::AlignCenter);
   label->setWordWrap(true);
   QFont f = label->font();
   f.setPointSize(16);
   label->setFont(f);
   label->setFrameStyle(QFrame::Panel | QFrame::Raised);
-  QVBoxLayout * const layout = new QVBoxLayout(this);
+  QVBoxLayout * const layout = std::make_unique<QVBoxLayout>(this).release();
   layout->setContentsMargins(0, 0, 0, 0);
   layout->addWidget(label);
   setFixedSize(480, 189);
@@ -55,7 +56,7 @@ bool tron::QtTronPressKeyDialog::event(QEvent * e)
 void tron::QtTronPressKeyDialog::keyPressEvent(QKeyEvent * e)
 {
   //Ignore keys held down from a previous dialog
-  if (e->isAutoRepeat() || e->key() == 0 || e->key() == Qt::Key_unknown) return;
-  m_key = e->key();
+  if (e->isAutoRepeat() || e->key() == Qt::Key_unknown) return;
+  emit KeyPressed(e->key());
   accept();
 }

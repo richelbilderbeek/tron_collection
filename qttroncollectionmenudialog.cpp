@@ -18,6 +18,8 @@
 // From http://www.richelbilderbeek.nl
 #include "qttroncollectionmenudialog.h"
 
+#include <memory>
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -26,47 +28,45 @@
 #include "qttronmenudialog.h"
 
 tron::QtTronCollectionMenuDialog::QtTronCollectionMenuDialog(QWidget * parent)
-  : QDialog(parent)
+  : QtTronDialog(parent)
 {
   setWindowTitle(QString::fromUtf8("The Tron Collection (C) 2008 Richèl Bilderbeek"));
 
-  QLabel * const title = new QLabel("The Tron Collection", this);
+  QLabel * const title = std::make_unique<QLabel>("The Tron Collection", this).release();
   title->setAlignment(Qt::AlignCenter);
   QFont f = title->font();
   f.setPointSize(40);
   title->setFont(f);
 
-  QtClickableLabel * const classic = new QtClickableLabel(this);
+  QtClickableLabel * const classic = std::make_unique<QtClickableLabel>(this).release();
   classic->setPixmap(QPixmap(":/pics/classic_tron.png"));
   classic->setToolTip("Classic Tron");
   connect(classic, &QtClickableLabel::clicked, this, [this]()
   {
-    QtTronMenuDialog d(GameType::classic, this);
-    d.exec();
+    std::make_unique<QtTronMenuDialog>(GameType::classic, this).release()->Open();
   });
 
-  QtClickableLabel * const super = new QtClickableLabel(this);
+  QtClickableLabel * const super = std::make_unique<QtClickableLabel>(this).release();
   super->setPixmap(QPixmap(":/pics/super_tron.png"));
   super->setToolTip("Super Tron");
   connect(super, &QtClickableLabel::clicked, this, [this]()
   {
-    QtTronMenuDialog d(GameType::super, this);
-    d.exec();
+    std::make_unique<QtTronMenuDialog>(GameType::super, this).release()->Open();
   });
 
   //Ultimate Tron was never made
-  QLabel * const ultimate = new QLabel(this);
+  QLabel * const ultimate = std::make_unique<QLabel>(this).release();
   ultimate->setPixmap(QPixmap(":/pics/ultimate_tron.png"));
   ultimate->setToolTip("Ultimate Tron (not available)");
 
-  QHBoxLayout * const games = new QHBoxLayout;
+  QHBoxLayout * const games = std::make_unique<QHBoxLayout>().release();
   for (QLabel * const l : { static_cast<QLabel*>(classic), static_cast<QLabel*>(super), ultimate })
   {
     l->setAlignment(Qt::AlignCenter);
     games->addWidget(l);
   }
 
-  QVBoxLayout * const layout = new QVBoxLayout(this);
+  QVBoxLayout * const layout = std::make_unique<QVBoxLayout>(this).release();
   layout->addWidget(title);
   layout->addLayout(games);
 }

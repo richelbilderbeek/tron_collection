@@ -1,8 +1,11 @@
 # The Tron Collection: Classic Tron and Super Tron
-# Build with: qmake && make
+# Build with: qmake6 && make
+
+lessThan(QT_MAJOR_VERSION, 6): error("The Tron Collection needs Qt 6")
+
 QT += core gui widgets
 CONFIG += c++17
-TARGET = TronCollection
+TARGET = tron_collection
 TEMPLATE = app
 
 SOURCES += \
@@ -21,6 +24,7 @@ HEADERS += \
     qttronaboutdialog.h \
     qttronchartdialog.h \
     qttroncollectionmenudialog.h \
+    qttrondialog.h \
     qttrongamedialog.h \
     qttrongraphics.h \
     qttronmenudialog.h \
@@ -29,5 +33,3 @@ HEADERS += \
     trongame.h
 
 RESOURCES += TronCollection.qrc
-
-OTHER_FILES += Licence.txt README.md

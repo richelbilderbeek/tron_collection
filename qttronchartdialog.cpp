@@ -18,6 +18,8 @@
 // From http://www.richelbilderbeek.nl
 #include "qttronchartdialog.h"
 
+#include <memory>
+
 #include <algorithm>
 #include <cmath>
 
@@ -29,30 +31,32 @@
 
 tron::QtTronChartDialog::QtTronChartDialog(
   const std::vector<Player>& players, QWidget * parent)
-  : QDialog(parent, Qt::FramelessWindowHint | Qt::Dialog),
+  : QtTronDialog(parent, Qt::FramelessWindowHint | Qt::Dialog),
     m_can_close{false},
-    m_button_close{new QPushButton("Close", this)}
+    m_button_close{std::make_unique<QPushButton>("Close", this).release()}
 {
   setWindowTitle("Losses and wins per player");
   m_button_close->setEnabled(false);
   connect(m_button_close, &QPushButton::clicked, this, &QDialog::accept);
 
-  QHBoxLayout * const top = new QHBoxLayout;
+  QHBoxLayout * const top = std::make_unique<QHBoxLayout>().release();
   top->addWidget(m_button_close);
   top->addStretch();
 
-  QVBoxLayout * const layout = new QVBoxLayout(this);
+  QVBoxLayout * const layout = std::make_unique<QVBoxLayout>(this).release();
   layout->addLayout(top);
-  layout->addWidget(new QtTronChartWidget(players, this), 1);
+  layout->addWidget(std::make_unique<QtTronChartWidget>(players, this).release(), 1);
   resize(688, 446);
 
-  QTimer::singleShot(1000, this, [this]()
-  {
-    m_can_close = true;
-    m_button_close->setEnabled(true);
-    m_button_close->setDefault(true);
-    m_button_close->setFocus();
-  });
+  QTimer::singleShot(1000, this, &QtTronChartDialog::AllowClose);
+}
+
+void tron::QtTronChartDialog::AllowClose()
+{
+  m_can_close = true;
+  m_button_close->setEnabled(true);
+  m_button_close->setDefault(true);
+  m_button_close->setFocus();
 }
 
 void tron::QtTronChartDialog::reject()
@@ -93,17 +97,15 @@ void tron::QtTronChartWidget::paintEvent(QPaintEvent *)
   {
     int x = width() - 160;
     const int y = 48;
-    for (const auto& item : { std::make_pair(color_losses, QString("Losses")),
-                              std::make_pair(color_wins, QString("Wins")) })
+    for (const bool is_wins : { false, true })
     {
-      painter.fillRect(QRect(x, y, 12, 12), item.first);
-      painter.drawText(QRect(x + 16, y - 2, 60, 16), Qt::AlignLeft | Qt::AlignVCenter, item.second);
+      painter.fillRect(QRect(x, y, 12, 12), is_wins ? color_wins : color_losses);
+      painter.drawText(QRect(x + 16, y - 2, 60, 16), Qt::AlignLeft | Qt::AlignVCenter, is_wins ? "Wins" : "Losses");
       x += 76;
     }
   }
 
   const int n = static_cast<int>(m_players.size());
-  if (n == 0) return;
 
   int max_value = 1;
   for (const Player& p : m_players)
@@ -111,7 +113,7 @@ void tron::QtTronChartWidget::paintEvent(QPaintEvent *)
     max_value = std::max(max_value, std::max(p.n_losses, p.n_wins));
   }
 
-  const QRect plot(50, 70, width() - 70, height() - 130);
+  const QRect plot(50, 90, width() - 70, height() - 150);
 
   //Y axis with ticks
   const int tick_step = std::max(1, static_cast<int>(std::ceil(max_value / 5.0)));

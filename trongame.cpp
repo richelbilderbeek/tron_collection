@@ -26,13 +26,14 @@ namespace {
 
 constexpr double pi = 3.14159265358979323846;
 
+/// The steps of Classic Tron in each direction: up, right, down and left
+constexpr int classic_dx[4]{0, 1, 0, -1};
+constexpr int classic_dy[4]{-1, 0, 1, 0};
+
 /// Wrap a coordinate into the range [0,max>
-double Wrap(double x, const double max)
+double Wrap(const double x, const double max)
 {
-  x = std::fmod(x, max);
-  if (x < 0.0) x += max;
-  if (x >= max) x = 0.0; //Rounding
-  return x;
+  return std::fmod(std::fmod(x, max) + max, max);
 }
 
 unsigned char GetRed(const double x)
@@ -61,6 +62,11 @@ unsigned char GetBlue(const double x)
 }
 
 } //~namespace
+
+QString tron::GetVersion()
+{
+  return "1.1";
+}
 
 QRgb tron::GetBlack() noexcept
 {
@@ -100,11 +106,8 @@ void tron::PlacePlayers(const GameSettings& settings, std::vector<Player>& playe
     p.x = mid_x + ( std::sin(angle) * 10.0);
     p.y = mid_y + (-std::cos(angle) * 10.0);
     p.angle = angle;
-    if (angle < 0.75 * pi) p.direction = 1;
-    else if (angle < 1.25 * pi) p.direction = 2;
-    else if (angle < 1.75 * pi) p.direction = 3;
-    else if (angle < 2.25 * pi) p.direction = 0;
-    else p.direction = 1;
+    //The nearest of the four directions, from halfway to the next one
+    p.direction = static_cast<int>(std::floor((angle / (0.5 * pi)) + 0.5)) % 4;
     if (settings.type == GameType::classic)
     {
       p.x = std::floor(p.x);
@@ -159,16 +162,14 @@ void tron::Game::TickClassic()
   //Check for collisions
   for (Player& p : m_players)
   {
-    int x_to = static_cast<int>(p.x);
-    int y_to = static_cast<int>(p.y);
-    switch (p.direction)
+    int x_to = static_cast<int>(p.x) + classic_dx[p.direction];
+    int y_to = static_cast<int>(p.y) + classic_dy[p.direction];
+    if (donut)
     {
-      case 0: --y_to; if (donut && y_to <     0) y_to += maxy; break; //Up
-      case 1: ++x_to; if (donut && x_to >= maxx) x_to -= maxx; break; //Right
-      case 2: ++y_to; if (donut && y_to >= maxy) y_to -= maxy; break; //Down
-      case 3: --x_to; if (donut && x_to <     0) x_to += maxx; break; //Left
+      x_to = (x_to + maxx) % maxx;
+      y_to = (y_to + maxy) % maxy;
     }
-    if (!donut && (x_to < 0 || y_to < 0 || x_to >= maxx || y_to >= maxy))
+    if (!m_image.valid(x_to, y_to))
     {
       //Bumped into the wall: lose a point, lose the trail, turn back
       AddPointToLosers(p.color);
@@ -182,15 +183,8 @@ void tron::Game::TickClassic()
   //Move the players
   for (Player& p : m_players)
   {
-    switch (p.direction)
-    {
-      case 0: p.y -= 1.0; break;
-      case 1: p.x += 1.0; break;
-      case 2: p.y += 1.0; break;
-      case 3: p.x -= 1.0; break;
-    }
-    p.x = Wrap(p.x, maxx);
-    p.y = Wrap(p.y, maxy);
+    p.x = Wrap(p.x + classic_dx[p.direction], maxx);
+    p.y = Wrap(p.y + classic_dy[p.direction], maxy);
   }
 
   //Draw new player locations
@@ -215,12 +209,10 @@ void tron::Game::TickSuper()
     int y_to = static_cast<int>(std::floor(p.y - (std::cos(p.angle) * speed)));
     if (m_settings.donut_shaped_world)
     {
-      if (x_to <     0) x_to += maxx;
-      if (x_to >= maxx) x_to -= maxx;
-      if (y_to <     0) y_to += maxy;
-      if (y_to >= maxy) y_to -= maxy;
+      x_to = (x_to + maxx) % maxx;
+      y_to = (y_to + maxy) % maxy;
     }
-    else if (x_to < 0 || y_to < 0 || x_to >= maxx || y_to >= maxy)
+    if (!m_image.valid(x_to, y_to))
     {
       //Bumped into the wall: lose a point, lose the trail, turn back
       AddPointToLosers(p.color);
@@ -300,5 +292,5 @@ void tron::Game::RemoveColor(const QRgb color)
 
 void tron::Game::SetPixel(const int x, const int y, const QRgb color)
 {
-  if (m_image.valid(x, y)) m_image.setPixel(x, y, color);
+  m_image.setPixel(x, y, color);
 }

@@ -18,6 +18,8 @@
 // From http://www.richelbilderbeek.nl
 #include "qttrongamedialog.h"
 
+#include <memory>
+
 #include <algorithm>
 
 #include <QCloseEvent>
@@ -43,10 +45,9 @@ tron::QtTronGameDialog::QtTronGameDialog(
   const std::vector<Player>& players,
   const int interval_msec,
   QWidget * parent)
-  : QDialog(parent),
+  : QtTronDialog(parent),
     m_game(settings, Place(settings, players)),
-    m_timer{new QTimer(this)},
-    m_is_closing{false}
+    m_timer{std::make_unique<QTimer>(this).release()}
 {
   setWindowTitle(
     settings.type == GameType::classic
@@ -65,13 +66,8 @@ tron::QtTronGameDialog::QtTronGameDialog(
 
 void tron::QtTronGameDialog::closeEvent(QCloseEvent * e)
 {
-  if (!m_is_closing)
-  {
-    m_is_closing = true;
-    m_timer->stop();
-    QtTronChartDialog d(m_game.GetPlayers(), this);
-    d.exec();
-  }
+  m_timer->stop();
+  std::make_unique<QtTronChartDialog>(m_game.GetPlayers(), parentWidget()).release()->Open();
   QDialog::closeEvent(e);
 }
 

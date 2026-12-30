@@ -19,13 +19,13 @@
 #ifndef QTTRONSELECTCOLORDIALOG_H
 #define QTTRONSELECTCOLORDIALOG_H
 
-#include <QDialog>
+#include "qttrondialog.h"
 
 namespace tron {
 
 /// Lets the user pick one of the 20 player colors,
 /// with F1 to F10 and 1 to 9 and 0, or by clicking it
-class QtTronSelectColorDialog : public QDialog
+class QtTronSelectColorDialog : public QtTronDialog
 {
   Q_OBJECT
 

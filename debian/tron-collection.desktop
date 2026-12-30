@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=The Tron Collection
+GenericName=Tron games
+Comment=Let the other players bump into your trail
+Exec=/usr/games/tron_collection
+Icon=tron-collection
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=tron;light cycles;snake;multiplayer;

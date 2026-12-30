@@ -19,28 +19,26 @@
 #ifndef QTTRONPRESSKEYDIALOG_H
 #define QTTRONPRESSKEYDIALOG_H
 
-#include <QDialog>
+#include "qttrondialog.h"
 
 namespace tron {
 
 /// Asks the user to press a key. Any key is accepted, including Escape.
-class QtTronPressKeyDialog : public QDialog
+class QtTronPressKeyDialog : public QtTronDialog
 {
   Q_OBJECT
 
 public:
   QtTronPressKeyDialog(const QString& text, QWidget * parent = nullptr);
 
-  /// The Qt::Key pressed
-  int GetKey() const noexcept { return m_key; }
+signals:
+  /// The user pressed this Qt::Key, after which the dialog is closed
+  void KeyPressed(int key);
 
 protected:
   bool event(QEvent * e) override;
   void keyPressEvent(QKeyEvent * e) override;
   void reject() override {} //Cannot be cancelled: Escape is a valid key
-
-private:
-  int m_key;
 };
 
 } //~namespace tron

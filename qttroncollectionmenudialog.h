@@ -19,17 +19,22 @@
 #ifndef QTTRONCOLLECTIONMENUDIALOG_H
 #define QTTRONCOLLECTIONMENUDIALOG_H
 
-#include <QDialog>
+#include "qttrondialog.h"
 
 namespace tron {
 
 /// The main menu: choose Classic Tron or Super Tron
-class QtTronCollectionMenuDialog : public QDialog
+class QtTronCollectionMenuDialog : public QtTronDialog
 {
   Q_OBJECT
 
 public:
   explicit QtTronCollectionMenuDialog(QWidget * parent = nullptr);
+
+#ifdef Q_OS_WASM
+protected:
+  void reject() override {} //A web page cannot be quit
+#endif
 };
 
 } //~namespace tron

@@ -33,7 +33,21 @@ moc_*
 qrc_*
 Makefile
 .qmake.stash
-TronCollection
-tests/TronCollectionTest
-build/
+/build/
 .qtcreator/
+/docs/tron_collection.deb
+
+# Generated when building the Debian package
+/debian/.debhelper/
+/debian/tron-collection/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.substvars
+*.gcda
+*.gcno
+/tron_collection
+/tron_collection_test
+/docs/tron_collection_windows.zip
+__pycache__/
+/docs/game/
+/site/

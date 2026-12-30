@@ -19,14 +19,13 @@
 #ifndef QTTRONABOUTDIALOG_H
 #define QTTRONABOUTDIALOG_H
 
-#include <QDialog>
-
+#include "qttrondialog.h"
 #include "trongame.h"
 
 namespace tron {
 
 /// About Classic Tron or Super Tron
-class QtTronAboutDialog : public QDialog
+class QtTronAboutDialog : public QtTronDialog
 {
   Q_OBJECT
 
