@@ -86,7 +86,10 @@ README
 Debian
 Ubuntu
 richelbilderbeek
+Devlog
+devlog
 Bilderbeek's
 Tron
 XP
 unzip
+nd

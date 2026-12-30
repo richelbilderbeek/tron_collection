@@ -27,7 +27,7 @@ def find_picture(shot, name, size=None):
     picture = cv2.imread(f"pics/{name}.png")
     if size:
         picture = cv2.resize(picture, (size, size),
-                             interpolation=cv2.INTER_NEAREST)
+                             interpolation=cv2.INTER_LINEAR)
     differences = cv2.matchTemplate(shot, picture, cv2.TM_SQDIFF_NORMED)
     difference, _, place, _ = cv2.minMaxLoc(differences)
     if difference > MAX_DIFFERENCE:
