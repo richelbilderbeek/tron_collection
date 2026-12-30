@@ -916,6 +916,13 @@ private slots:
     QVERIFY(read("docs/play.md").contains("<iframe src=\"game/tron_collection.html\""));
   }
 
+  /// Tests R6.5: Every change to the game is uploaded to itch.io automatically
+  void game_is_uploaded_to_itch()
+  {
+    QVERIFY(read(".github/workflows/release_itch.yaml").contains("workflow_run:"));
+    QVERIFY(read(".github/workflows/release_itch.yaml").contains("butler push"));
+  }
+
   /// Tests R6.6: The game can be downloaded as a Debian package
   void game_is_a_debian_package()
   {
