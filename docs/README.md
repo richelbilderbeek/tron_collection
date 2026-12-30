@@ -7,6 +7,7 @@ It is one of [Richèl Bilderbeek's games](https://richelbilderbeek.github.io/gam
 ![The Tron Collection, version 1.1](screenshots/ClassicTron_1_1.png)
 
 - [Play it in your browser](play.md)
+  or at [itch.io](https://richelbilderbeek.itch.io/the-tron-collection)
 - [Download the Windows version](https://richelbilderbeek.github.io/tron_collection/tron_collection_windows.zip): unzip it and run `tron_collection.exe`
 - [Download the Debian package](https://richelbilderbeek.github.io/tron_collection/tron_collection.deb), for Debian 13 and Ubuntu 24.04 or newer:
   see [how to install it](#install-on-debian-and-ubuntu)
